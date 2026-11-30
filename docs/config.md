@@ -71,6 +71,9 @@
    engine that repairs vertebra labels against the case CT by recoloring
    inside the prediction envelope (no deletion of predicted bone); it
    requires the case CT and falls back to `shapekit` when the CT is absent.
+   `shapekit_warmup` is the SuPreM warm-up repair (stray components, boundary
+   smoothing, fragment merge, split-body regrowth, adjacent order swaps).
+   It does not need a CT. See `docs/VERTEBRAE_WARMUP.md`.
 
 8. `ct_file_name` / `ct_root`: how `shapekit_pro` finds the CT. The engine
    first looks for `<input_case>/<ct_file_name>`; when `ct_root` is set it

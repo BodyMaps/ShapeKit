@@ -104,6 +104,22 @@ target_organs: (example)
 Before running any commands, please ensure that `config.yaml` is properly configured. But don't worry! **Most of the configurations do not need to be changed at all.**
 </details>
 
+# Warm-up vertebrae engine
+
+`shapekit_warmup` runs the SuPreM vertebrae warm-up repair inside ShapeKit:
+drop components far from the spine, smooth boundaries, merge fragments onto
+the touched neighbor, regrow split bodies, and fix adjacent order swaps.
+No CT is required, and a vertebrae-only folder does not need a liver mask.
+The repository default stays `shapekit_songlin`.
+
+```bash
+python main.py --vertebrae_engine shapekit_warmup --vertebrae_only \
+  --input_folder /path/to/predictions --output_folder /path/to/refined \
+  --cpu_count 8 --log_folder ./logs/warmup
+```
+
+Details: [docs/VERTEBRAE_WARMUP.md](docs/VERTEBRAE_WARMUP.md).
+
 # Native-Grid Two-Stage Vertebrae Engine (ShapeKit-Hao)
 
 An optional `shapekit_hao` backend integrates v2 component cleanup with
