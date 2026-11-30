@@ -5,6 +5,8 @@ from utils.organs_postprocessing import *
 from utils.vertebrae_postprocessing import postprocessing_vertebrae
 from utils.vertebrae_iterative import postprocessing_vertebrae as postprocessing_vertebrae_songlin
 from utils.vertebrae_pro import postprocessing_vertebrae_pro
+from utils.vertebrae_warmup import VERTEBRAE as VERTEBRAE_WARMUP
+from utils.vertebrae_warmup import postprocessing_vertebrae_warmup
 from utils.vertebrae_hao import process_case as process_hao_case
 from utils.vertebrae_ct_refinement import process_case as process_ct_refinement_case
 import logging
@@ -212,6 +214,13 @@ def process_organs(segmentation_dict: dict, reference_img, combined_seg: np.arra
                 segmentation_dict,
                 logger=logger,
             )
+        elif vertebrae_engine == 'shapekit_warmup':
+            segmentation_dict = postprocessing_vertebrae_warmup(
+                patient_id,
+                segmentation_dict,
+                reference_img,
+                logger=logger,
+            )
         else:
             segmentation_dict = postprocessing_vertebrae(
                 patient_id,
@@ -251,6 +260,15 @@ def main(input_path, input_folder_name, output_path=None):
     # --------------------------------------------------------
     
     seg_path = os.path.join(input_path, reference_file_name)
+    if vertebrae_engine == 'shapekit_warmup' and not os.path.exists(seg_path):
+        # Vertebrae-only SuPreM folders have no liver mask. Any vertebra
+        # mask carries the same affine and grid.
+        seg_dir = os.path.join(input_path, subfolder_name)
+        for vertebra_name in VERTEBRAE_WARMUP:
+            candidate = os.path.join(seg_dir, vertebra_name + '.nii.gz')
+            if os.path.exists(candidate):
+                seg_path = candidate
+                break
     img = nib.load(seg_path)
     
     segmentation_dict = read_all_segmentations(
@@ -348,7 +366,7 @@ parser.add_argument('--csv', type=str, default=None, help='Guidence csv file tel
 parser.add_argument('--cpu_count', type=int, default=cpu_count(), help='Number of CPU cores to use for parallel processing (default: system max)')
 parser.add_argument('--continue_prediction', action="store_true", help='If continue from last processing record')
 parser.add_argument('--tqdm_ncols', type=int, default=100, help='Width of tqdm progress bar in characters')
-parser.add_argument('--vertebrae_engine', choices=['shapekit', 'shapekit_songlin', 'shapekit_pro', 'shapekit_hao', 'shapekit_ct_refinement'],
+parser.add_argument('--vertebrae_engine', choices=['shapekit', 'shapekit_songlin', 'shapekit_pro', 'shapekit_hao', 'shapekit_ct_refinement', 'shapekit_warmup'],
                     help='Override config.yaml vertebrae engine for this run')
 parser.add_argument('--vertebrae_only', action='store_true', help='Process vertebrae only')
 parser.add_argument('--ct_root', help='Override external case CT root for this run')
