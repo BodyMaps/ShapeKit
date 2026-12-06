@@ -104,6 +104,13 @@ target_organs: (example)
 Before running any commands, please ensure that `config.yaml` is properly configured. But don't worry! **Most of the configurations do not need to be changed at all.**
 </details>
 
+# CT disc alignment and directed geodesic propagation
+
+Use `--vertebrae_engine shapekit_disc_geodesic --vertebrae_only --cpu_count 1`
+with matching CT volumes and per-level masks. This optional CPU engine aligns
+disc sequences and propagates labels from vertebral bodies into posterior structures.
+See the [input contract, batch command and tests](docs/VERTEBRAE_DISC_GEODESIC.md).
+
 # Native-Grid Two-Stage Vertebrae Engine (ShapeKit-Hao)
 
 An optional `shapekit_hao` backend integrates v2 component cleanup with
