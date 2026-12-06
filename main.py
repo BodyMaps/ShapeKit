@@ -228,7 +228,7 @@ def main(input_path, input_folder_name, output_path=None):
     input_path: the folder path
     """
     
-    if vertebrae_engine in ('shapekit_hao', 'shapekit_ct_refinement'):
+    if vertebrae_engine in ('shapekit_hao', 'shapekit_ct_refinement', 'shapekit_disc_geodesic'):
         # Isolate the evaluated algorithm from legacy organ cleanup and IO.
         # The strict adapter validates each mask/CT grid and writes zero masks.
         if target_organs != {'vertebrae'}:
@@ -236,7 +236,12 @@ def main(input_path, input_folder_name, output_path=None):
         ct_path = os.path.join(input_path, ct_file_name)
         if not os.path.exists(ct_path) and ct_root is not None:
             ct_path = os.path.join(ct_root, input_folder_name, ct_file_name)
-        processor = process_ct_refinement_case if vertebrae_engine == 'shapekit_ct_refinement' else process_hao_case
+        if vertebrae_engine == 'shapekit_disc_geodesic':
+            from utils.vertebrae_disc_geodesic import process_case as processor
+        elif vertebrae_engine == 'shapekit_ct_refinement':
+            processor = process_ct_refinement_case
+        else:
+            processor = process_hao_case
         return processor(
             input_path, os.path.join(output_path, input_folder_name),
             ct_path, class_map, subfolder_name=subfolder_name)
@@ -345,10 +350,10 @@ parser.add_argument('--input_folder', type=str, help='Input files folder locatio
 parser.add_argument('--output_folder', type=str, help='Output files folder location, /path/to/save/results')
 parser.add_argument('--log_folder', type=str, default='./logs/task_001', help='Logging folder location')
 parser.add_argument('--csv', type=str, default=None, help='Guidence csv file telling ShapeKit specific ones for processing')
-parser.add_argument('--cpu_count', type=int, default=cpu_count(), help='Number of CPU cores to use for parallel processing (default: system max)')
+parser.add_argument('--cpu_count', type=int, default=None, help='Case workers (default: 1 for disc geodesic, system max otherwise)')
 parser.add_argument('--continue_prediction', action="store_true", help='If continue from last processing record')
 parser.add_argument('--tqdm_ncols', type=int, default=100, help='Width of tqdm progress bar in characters')
-parser.add_argument('--vertebrae_engine', choices=['shapekit', 'shapekit_songlin', 'shapekit_pro', 'shapekit_hao', 'shapekit_ct_refinement'],
+parser.add_argument('--vertebrae_engine', choices=['shapekit', 'shapekit_songlin', 'shapekit_pro', 'shapekit_hao', 'shapekit_ct_refinement', 'shapekit_disc_geodesic'],
                     help='Override config.yaml vertebrae engine for this run')
 parser.add_argument('--vertebrae_only', action='store_true', help='Process vertebrae only')
 parser.add_argument('--ct_root', help='Override external case CT root for this run')
@@ -395,9 +400,11 @@ if __name__ == '__main__':
 
     if input_folder is None or output_folder is None:
         parser.error('--input_folder and --output_folder are required')
+    if args.cpu_count is None:
+        args.cpu_count = 1 if vertebrae_engine == 'shapekit_disc_geodesic' else cpu_count()
     if args.cpu_count < 1:
         parser.error('--cpu_count must be at least 1')
-    if vertebrae_engine in ('shapekit_hao', 'shapekit_ct_refinement'):
+    if vertebrae_engine in ('shapekit_hao', 'shapekit_ct_refinement', 'shapekit_disc_geodesic'):
         if target_organs != {'vertebrae'}:
             parser.error(f'{vertebrae_engine} requires --vertebrae_only')
         if args.continue_prediction:
@@ -448,6 +455,10 @@ if __name__ == '__main__':
     if not sub_folders:
         parser.error('No cases selected')
     max_workers = min(args.cpu_count, len(sub_folders), max(1, multiprocessing.cpu_count() - 1))
+    if vertebrae_engine == 'shapekit_disc_geodesic':
+        # Set limits before workers import numerical libraries on spawn.
+        for variable in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
+            os.environ[variable] = '1'
     print(f"[INFO] Starting... with {max_workers} multiprocess ...")
     print(f"[INFO] Input files dir: {input_folder}")
     print(f"[INFO] Output files dir: {output_folder}")
