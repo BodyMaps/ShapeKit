@@ -1,0 +1,11 @@
+# CPU-only environment for main.py with the optional shapekit_ammar engine.
+# The engine itself needs numpy, scipy and nibabel. The rest is what main.py imports.
+# Tested with Python 3.13. The inference/training stack in requirements.txt is not required.
+numpy==2.5.3
+scipy==1.18.1
+nibabel==5.4.2
+connected-components-3d==4.1.0
+scikit-image==0.26.0
+matplotlib==3.11.1
+PyYAML==6.0.3
+tqdm==4.70.0

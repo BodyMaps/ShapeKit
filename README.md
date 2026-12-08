@@ -113,6 +113,17 @@ change the default engine. See [installation, input validation and regression
 instructions](docs/VERTEBRAE_HAO.md). Enable with `--vertebrae_engine shapekit_hao`
 and `--vertebrae_only`; start with `--cpu_count 1` and a new output directory.
 
+# Nine-Rule Vertebrae Clean-Up (ShapeKit-Ammar)
+
+An optional `shapekit_ammar` backend runs the clean-up written for the SuPreM
+vertebrae warm-up, without changes, on ShapeKit's input layout. Nine rules
+remove loose pieces and mask on air or fat, put fragments back on their
+vertebra, restore the head-to-feet order and fix a one-level shift by counting
+the vertebral bodies between the discs. The CT is optional, and the default
+engine does not change. See [rules, limits and regression
+instructions](docs/VERTEBRAE_AMMAR.md). Enable with `--vertebrae_engine shapekit_ammar`
+and `--vertebrae_only`, and start with `--cpu_count 1` and a new output directory.
+
 # Evidence-Gated Vertebrae Engine (ShapeKit-Pro)
 
 The default vertebrae module works from the masks alone. ShapeKit can now
