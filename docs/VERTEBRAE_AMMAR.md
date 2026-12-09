@@ -35,7 +35,8 @@ clean bodies in a row.
 On the two AbdomenAtlas demo scans, the cleaned masks scored 93.0% mean DSC
 over the 24 vertebrae on the lab's ground truth (computed by Prof. Zongwei
 Zhou for the warm-up). Every level below 90% lies between T6 and L1, and T7 is
-the weakest at 81.6%.
+the weakest at 81.6%. Run through ShapeKit with the CTs, the engine reproduces
+those scored masks voxel for voxel.
 
 This is two scans, not a validation on a new dataset. Without the DSC of the
 raw model output on the same scans, it also does not show how much the engine
@@ -119,16 +120,17 @@ grep -l '"status": "passed_through"' /data/new_ammar_results/*/vertebrae_ammar_r
 
 ## Time and memory
 
-Measured on a 2-core cloud machine with one worker.
+Measured on a 2-core cloud machine with one worker, without the CTs.
 
 | Case | Voxels | Engine on its own | Through ShapeKit | Peak RAM |
 | --- | --- | --- | --- | --- |
 | `BDMAP_00000006` | 102 M | 27 s | 41 s | 1.3 GB |
 | `BDMAP_00000031` | 365 M | 144 s | 163 s | 4.1 GB |
 
-ShapeKit adds the time to read and check the 24 masks and to write the
-outputs, but no memory. The peak comes from the engine working on the full
-grid, so a whole-spine scan at 0.7 mm needs about 4 to 5 GB per worker. For
+With the CTs, the same runs through ShapeKit took 55 s and 197 s, with a peak
+of 1.3 GB and 4.3 GB. ShapeKit adds the time to read and check the 24 masks and
+to write the outputs, but no memory. The peak comes from the engine working on
+the full grid, so a whole-spine scan at 0.7 mm needs about 4 to 5 GB per worker. For
 such scans, set `--cpu_count` to the free RAM divided by 5 GB. Cropping each
 case to the spine before the engine runs would cut the peak. It is left out
 here because it needs its own regression check.
@@ -150,20 +152,22 @@ Give both runs the same CTs (`--ct_root` for both, or for neither). Repeat
 reports `dsc: null`, because it compares with the standalone output and not
 with ground truth.
 
-### Local regression record (2026-12-08)
+### Local regression record (December 2026)
 
 - The 31 tests in `tests/test_vertebrae_ammar.py` pass, and so do the other
   58 tests in `tests/`, in the environment of `requirements-vertebrae-ammar.txt`
   (Python 3.13).
-- Both demo cases ran through `main.py` with this engine, one worker and no
-  CT. For each case, all 24 masks matched the standalone engine's output voxel
+- Without the CTs (2026-12-08), both demo cases ran through `main.py` with
+  this engine and one worker. For each case, all 24 masks matched the standalone engine's output voxel
   for voxel, with zero combined-map differences after label conversion and the
   same shape, affine, spacing, qform and sform.
-- The masks scored for the warm-up were made with the CTs, on Colab. Without
-  the CTs, ShapeKit's output differs from them on 345 of 1,911,224 vertebra
-  voxels (334 that are background in those masks, 11 with another label). A
-  run with the CTs, which turns on R1, has not been repeated here. R1 itself
-  is covered by the synthetic tests.
+- With the CTs (2026-12-09), both cases ran again through `main.py` and
+  through the standalone engine, so R1 was on. R1 removed 1 voxel on
+  `BDMAP_00000006` and 323 on `BDMAP_00000031`. ShapeKit's output matched the
+  standalone output voxel for voxel, and it also matched the masks scored for
+  the warm-up (made on Colab with the CTs) on all 24 masks and the combined
+  map, with the same geometry, qform and sform. Without the CTs, the output
+  differs from those scored masks on 345 of 1,911,224 vertebra voxels.
 
 These checks show that ShapeKit runs the engine unchanged on these two cases.
 They do not recompute the DSC, and they do not show that the engine
