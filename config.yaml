@@ -103,6 +103,11 @@ if_save_combined_label: True
 #                   deleting bone; every risky stage self-reverts unless it
 #                   can prove improvement. Needs the case CT (see below);
 #                   falls back to the default module when the CT is absent.
+#   shapekit_ammar       - opt-in nine-rule clean-up from the SuPreM vertebrae warm-up
+#                   (unchanged engine copy). Needs --vertebrae_only. The CT is
+#                   optional and only used for the HU < -100 rule. Cases with no
+#                   vertebrae, or on which the engine fails, are passed through
+#                   unchanged and logged. See docs/VERTEBRAE_AMMAR.md.
 vertebrae_engine: shapekit_songlin # use iterative refinement as default option for vertebrae processing
 
 # CT lookup for shapekit_pro: first <input_case>/<ct_file_name>, then
