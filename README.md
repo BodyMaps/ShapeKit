@@ -124,6 +124,19 @@ engine does not change. See [rules, limits and regression
 instructions](docs/VERTEBRAE_AMMAR.md). Enable with `--vertebrae_engine shapekit_ammar`
 and `--vertebrae_only`, and start with `--cpu_count 1` and a new output directory.
 
+# Body-Count Vertebrae Renumbering (ShapeKit-Varun)
+
+Long scans sometimes get vertebra labels that are off by one level over part of
+the spine, which ruins the DSC of every level in that stretch. The optional
+`shapekit_varun` engine counts the vertebral bodies between the discs and deals
+the labels out again where they disagree with that count. It then removes loose
+pieces, splits a label that covers two vertebrae and fills holes. It is the
+post-processing script of the SuPreM vertebrae warm-up, unchanged. It needs no
+CT and does not change the default engine. See [method, limits and how to
+check it](docs/VERTEBRAE_VARUN.md). Enable it with
+`--vertebrae_engine shapekit_varun --vertebrae_only`, and start with
+`--cpu_count 1` and a new output folder.
+
 # Evidence-Gated Vertebrae Engine (ShapeKit-Pro)
 
 The default vertebrae module works from the masks alone. ShapeKit can now
