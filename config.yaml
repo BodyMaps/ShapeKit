@@ -115,9 +115,15 @@ if_save_combined_label: True
 #                   --vertebrae_only. No CT needed. Cases with no vertebrae, or on
 #                   which the engine fails, are passed through unchanged and logged.
 #                   See docs/VERTEBRAE_VARUN.md.
+#   shapekit_ziyang      - opt-in CT-aware component cleanup and L5-T1 core-chain repair.
+#                          Requires --vertebrae_only and aligned CT. See docs/VERTEBRAE_ZIYANG.md.
 vertebrae_engine: shapekit_songlin # use iterative refinement as default option for vertebrae processing
 
 # CT lookup for shapekit_pro: first <input_case>/<ct_file_name>, then
 # <ct_root>/<case_id>/<ct_file_name> when ct_root is set.
 ct_file_name: ct.nii.gz
 # ct_root: /path/to/original/ct/cases
+
+# Combined-only input label scheme for shapekit_ziyang (named masks take priority).
+# Set warmup for SuPreM 1..24 labels; default ShapeKit vertebra IDs are 26..49.
+vertebrae_input_labels: shapekit
