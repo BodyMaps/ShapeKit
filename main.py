@@ -1,14 +1,8 @@
 import argparse
 import multiprocessing
 from multiprocessing import cpu_count
-from utils.organs_postprocessing import *
-from utils.vertebrae_postprocessing import postprocessing_vertebrae
-from utils.vertebrae_iterative import postprocessing_vertebrae as postprocessing_vertebrae_songlin
-from utils.vertebrae_pro import postprocessing_vertebrae_pro
-from utils.vertebrae_hao import process_case as process_hao_case
-from utils.vertebrae_ct_refinement import process_case as process_ct_refinement_case
-from utils.vertebrae_ammar import process_case as process_ammar_case
-from utils.vertebrae_varun import process_case as process_varun_case
+import os
+import numpy as np
 import logging
 import yaml
 import traceback
@@ -34,6 +28,7 @@ with open('config.yaml', 'r') as f:
 subfolder_name = config['subfolder_name']
 affine_reference_file_name = os.path.join(subfolder_name, config['affine_reference_file_name'])
 target_organs = set(config.get('target_organs', []))
+class_map = {int(k): v for k, v in config['class_map'].items()}
 organ_list = list(class_map.values())
 reference_file_name =  affine_reference_file_name # affine info
 data_type = np.int16
@@ -41,6 +36,7 @@ save_combined_label_bool = bool(config['if_save_combined_label'])
 vertebrae_engine = config.get('vertebrae_engine', 'shapekit')
 ct_file_name = config.get('ct_file_name', 'ct.nii.gz')
 ct_root = config.get('ct_root', None)
+vertebrae_input_labels = config.get('vertebrae_input_labels', 'shapekit')
 
 ##############################################################
 
@@ -230,7 +226,7 @@ def main(input_path, input_folder_name, output_path=None):
     input_path: the folder path
     """
     
-    if vertebrae_engine in ('shapekit_hao', 'shapekit_ct_refinement', 'shapekit_ammar', 'shapekit_varun'):
+    if vertebrae_engine in ('shapekit_hao', 'shapekit_ct_refinement', 'shapekit_ammar', 'shapekit_varun', 'shapekit_ziyang'):
         # Isolate the evaluated algorithm from legacy organ cleanup and IO.
         # The strict adapter validates each mask/CT grid and writes zero masks.
         if target_organs != {'vertebrae'}:
@@ -238,6 +234,11 @@ def main(input_path, input_folder_name, output_path=None):
         ct_path = os.path.join(input_path, ct_file_name)
         if not os.path.exists(ct_path) and ct_root is not None:
             ct_path = os.path.join(ct_root, input_folder_name, ct_file_name)
+        if vertebrae_engine == 'shapekit_ziyang':
+            return process_ziyang_case(
+                input_path, os.path.join(output_path, input_folder_name),
+                ct_path, class_map, subfolder_name=subfolder_name,
+                input_labels=vertebrae_input_labels)
         processor = {'shapekit_hao': process_hao_case,
                      'shapekit_ct_refinement': process_ct_refinement_case,
                      'shapekit_ammar': process_ammar_case,
@@ -353,10 +354,12 @@ parser.add_argument('--csv', type=str, default=None, help='Guidence csv file tel
 parser.add_argument('--cpu_count', type=int, default=cpu_count(), help='Number of CPU cores to use for parallel processing (default: system max)')
 parser.add_argument('--continue_prediction', action="store_true", help='If continue from last processing record')
 parser.add_argument('--tqdm_ncols', type=int, default=100, help='Width of tqdm progress bar in characters')
-parser.add_argument('--vertebrae_engine', choices=['shapekit', 'shapekit_songlin', 'shapekit_pro', 'shapekit_hao', 'shapekit_ct_refinement', 'shapekit_ammar', 'shapekit_varun'],
+parser.add_argument('--vertebrae_engine', choices=['shapekit', 'shapekit_songlin', 'shapekit_pro', 'shapekit_hao', 'shapekit_ct_refinement', 'shapekit_ammar', 'shapekit_varun', 'shapekit_ziyang'],
                     help='Override config.yaml vertebrae engine for this run')
 parser.add_argument('--vertebrae_only', action='store_true', help='Process vertebrae only')
 parser.add_argument('--ct_root', help='Override external case CT root for this run')
+parser.add_argument('--vertebrae_input_labels', choices=['shapekit', 'warmup'],
+                    help='Combined-only input label scheme for shapekit_ziyang (default: shapekit)')
 parser.add_argument('--case', action='append', help='Process only this case folder (repeatable)')
 args = parser.parse_args()
 if args.vertebrae_engine is not None:
@@ -365,6 +368,21 @@ if args.vertebrae_only:
     target_organs = {'vertebrae'}
 if args.ct_root is not None:
     ct_root = args.ct_root
+if args.vertebrae_input_labels is not None:
+    vertebrae_input_labels = args.vertebrae_input_labels
+
+# The Ziyang adapter is standalone; avoid loading unrelated engines and dependencies.
+if vertebrae_engine == 'shapekit_ziyang':
+    from utils.vertebrae_ziyang import process_case as process_ziyang_case
+else:
+    from utils.organs_postprocessing import *
+    from utils.vertebrae_postprocessing import postprocessing_vertebrae
+    from utils.vertebrae_iterative import postprocessing_vertebrae as postprocessing_vertebrae_songlin
+    from utils.vertebrae_pro import postprocessing_vertebrae_pro
+    from utils.vertebrae_hao import process_case as process_hao_case
+    from utils.vertebrae_ct_refinement import process_case as process_ct_refinement_case
+    from utils.vertebrae_ammar import process_case as process_ammar_case
+    from utils.vertebrae_varun import process_case as process_varun_case
 
 
 
@@ -402,7 +420,7 @@ if __name__ == '__main__':
         parser.error('--input_folder and --output_folder are required')
     if args.cpu_count < 1:
         parser.error('--cpu_count must be at least 1')
-    if vertebrae_engine in ('shapekit_hao', 'shapekit_ct_refinement', 'shapekit_ammar', 'shapekit_varun'):
+    if vertebrae_engine in ('shapekit_hao', 'shapekit_ct_refinement', 'shapekit_ammar', 'shapekit_varun', 'shapekit_ziyang'):
         if target_organs != {'vertebrae'}:
             parser.error(f'{vertebrae_engine} requires --vertebrae_only')
         if args.continue_prediction:

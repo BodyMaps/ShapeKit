@@ -137,6 +137,17 @@ check it](docs/VERTEBRAE_VARUN.md). Enable it with
 `--vertebrae_engine shapekit_varun --vertebrae_only`, and start with
 `--cpu_count 1` and a new output folder.
 
+# CT-Aware Vertebrae Refinement (ShapeKit-Ziyang)
+
+The optional `shapekit_ziyang` engine uses the SuPreM warm-up post-processing
+script to remove isolated fragments, repair adjacent-level label errors using
+ordered vertebral-body cores, and fill small CT-supported defects. It needs an
+aligned CT and leaves the default engine unchanged. It accepts named masks or a
+combined label map. See [usage and verification](docs/VERTEBRAE_ZIYANG.md).
+Enable with `--vertebrae_engine shapekit_ziyang --vertebrae_only`; use
+`--vertebrae_input_labels warmup` for a combined-only SuPreM 1–24 input.
+Start with `--cpu_count 1` and a new output directory.
+
 # Evidence-Gated Vertebrae Engine (ShapeKit-Pro)
 
 The default vertebrae module works from the masks alone. ShapeKit can now
