@@ -115,6 +115,13 @@ if_save_combined_label: True
 #                   --vertebrae_only. No CT needed. Cases with no vertebrae, or on
 #                   which the engine fails, are passed through unchanged and logged.
 #                   See docs/VERTEBRAE_VARUN.md.
+#   shapekit_ariful      - opt-in clean-up from the SuPreM vertebrae warm-up (unchanged
+#                   engine copy). Removes loose blobs, renumbers vertebral bodies
+#                   whose level is wrong (only when the bodies form a clean chain)
+#                   and gives cut-off pieces to the vertebra they touch. Needs
+#                   --vertebrae_only. No CT needed. Cases with no vertebrae, or on
+#                   which the engine fails, are passed through unchanged and logged.
+#                   See docs/VERTEBRAE_ARIFUL.md.
 vertebrae_engine: shapekit_songlin # use iterative refinement as default option for vertebrae processing
 
 # CT lookup for shapekit_pro: first <input_case>/<ct_file_name>, then
