@@ -115,6 +115,7 @@ if_save_combined_label: True
 #                   --vertebrae_only. No CT needed. Cases with no vertebrae, or on
 #                   which the engine fails, are passed through unchanged and logged.
 #                   See docs/VERTEBRAE_VARUN.md.
+# Optional geometry-only engine: shapekit_sanghati (requires --vertebrae_only).
 vertebrae_engine: shapekit_songlin # use iterative refinement as default option for vertebrae processing
 
 # CT lookup for shapekit_pro: first <input_case>/<ct_file_name>, then
