@@ -137,6 +137,18 @@ check it](docs/VERTEBRAE_VARUN.md). Enable it with
 `--vertebrae_engine shapekit_varun --vertebrae_only`, and start with
 `--cpu_count 1` and a new output folder.
 
+# Joint Vertebra Numbering (ShapeKit-Saker)
+
+The optional `shapekit_saker` engine finds the vertebral bodies and discs on the
+CT, picks the one consecutive numbering that fits the whole visible spine best,
+and then gives every bone, from the body to the spinous process, a single name.
+It is the post-processing script of the SuPreM vertebrae warm-up, unchanged. It
+needs the CT and does not change the default engine. Each case gets a report
+that flags results worth a human look. See [rules, limits and how to check
+it](docs/VERTEBRAE_SAKER.md). Enable it with
+`--vertebrae_engine shapekit_saker --vertebrae_only`, and start with
+`--cpu_count 1` and a new output folder.
+
 # Evidence-Gated Vertebrae Engine (ShapeKit-Pro)
 
 The default vertebrae module works from the masks alone. ShapeKit can now

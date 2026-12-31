@@ -1,0 +1,11 @@
+# CPU-only environment for main.py with the optional shapekit_saker engine.
+# The engine needs numpy, scipy, nibabel and scikit-image. The rest is what main.py imports.
+# Tested with Python 3.12. The training stack in requirements.txt is not needed.
+numpy==2.6.0
+scipy==1.18.1
+nibabel==5.5.0
+scikit-image==0.26.0
+connected-components-3d==4.1.1
+matplotlib==3.11.2
+PyYAML==6.0.5
+tqdm==4.70.2

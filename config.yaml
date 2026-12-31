@@ -115,6 +115,12 @@ if_save_combined_label: True
 #                   --vertebrae_only. No CT needed. Cases with no vertebrae, or on
 #                   which the engine fails, are passed through unchanged and logged.
 #                   See docs/VERTEBRAE_VARUN.md.
+#   shapekit_saker       - opt-in clean-up from the SuPreM vertebrae warm-up (unchanged
+#                   engine copy). Finds bodies and discs on the CT, picks the one
+#                   consecutive numbering that fits the whole visible spine, and gives
+#                   each bone a single name. Needs --vertebrae_only and the case CT on
+#                   the same grid; a case with a missing CT or bad input fails and is
+#                   listed at the end. See docs/VERTEBRAE_SAKER.md.
 vertebrae_engine: shapekit_songlin # use iterative refinement as default option for vertebrae processing
 
 # CT lookup for shapekit_pro: first <input_case>/<ct_file_name>, then
