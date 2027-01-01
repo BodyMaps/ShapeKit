@@ -137,6 +137,19 @@ check it](docs/VERTEBRAE_VARUN.md). Enable it with
 `--vertebrae_engine shapekit_varun --vertebrae_only`, and start with
 `--cpu_count 1` and a new output folder.
 
+# Safety-Gated Level Renumbering (ShapeKit-Ariful)
+
+The optional `shapekit_ariful` engine removes loose blobs that are not attached
+to the spine, renumbers vertebral bodies whose level number is wrong, and gives
+pieces cut off from a vertebra to the vertebra they touch. Renumbering runs only
+when the bodies form a regular chain (at least five bodies, even spacing, no
+two bodies merged) and the new sequence agrees with the model on at least 75% of
+them; otherwise it does nothing. It is the post-processing script of the SuPreM
+vertebrae warm-up, unchanged. It needs no CT and does not change the default
+engine. See [method, limits and how to check it](docs/VERTEBRAE_ARIFUL.md).
+Enable it with `--vertebrae_engine shapekit_ariful --vertebrae_only`, and start
+with `--cpu_count 1` and a new output folder.
+
 # Evidence-Gated Vertebrae Engine (ShapeKit-Pro)
 
 The default vertebrae module works from the masks alone. ShapeKit can now
